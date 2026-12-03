@@ -2,43 +2,39 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 
 function Layout() {
   const location = useLocation();
-
-  const isActive = (path) => location.pathname === path;
+  const activeLayer = location.pathname.match(/^\/layers\/(\d+)/)?.[1] || '1';
 
   return (
-    <div className="min-h-screen flex bg-gray-100">
-      {/* Sidebar */}
-      <aside className="w-64 bg-slate-800 text-white flex flex-col">
-        <div className="p-5 text-xl font-bold border-b border-slate-700">
+    <div className="min-h-screen bg-gray-100 md:flex">
+      <aside className="w-full shrink-0 border-b border-gray-200 bg-white md:min-h-screen md:w-56 md:border-b-0 md:border-r">
+        <div className="border-b border-gray-200 px-5 py-5 text-lg font-semibold text-slate-900">
           Space & Context
         </div>
-        <nav className="flex-1 p-4 space-y-2">
-          <Link
-            to="/"
-            className={`block px-4 py-2 rounded ${isActive('/') ? 'bg-slate-600' : 'hover:bg-slate-700'}`}
-          >
-            Dashboard
-          </Link>
-          <Link
-            to="/leads"
-            className={`block px-4 py-2 rounded ${isActive('/leads') ? 'bg-slate-600' : 'hover:bg-slate-700'}`}
-          >
-            Leads
-          </Link>
-          <Link
-            to="/contacts"
-            className={`block px-4 py-2 rounded ${location.pathname.startsWith('/contacts') ? 'bg-slate-600' : 'hover:bg-slate-700'}`}
-          >
-            Contacts
-          </Link>
+        <nav aria-label="CRM layers" className="grid grid-cols-5 gap-2 p-3 md:block md:space-y-1 md:p-4">
+          {[1, 2, 3, 4, 5].map((layer) => {
+            const active = activeLayer === String(layer);
+            return (
+              <Link
+                key={layer}
+                to={`/layers/${layer}`}
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-12 items-center justify-center rounded px-2 text-sm font-medium md:justify-start md:px-4 ${
+                  active
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:bg-gray-100 hover:text-slate-900'
+                }`}
+              >
+                Layer {layer}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="p-4 text-xs text-slate-400 border-t border-slate-700">
+        <div className="hidden border-t border-gray-200 p-4 text-xs text-slate-400 md:block">
           CRM v1.0
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 p-6 overflow-auto">
+      <main className="min-w-0 flex-1 overflow-auto p-4 md:p-8">
         <Outlet />
       </main>
     </div>

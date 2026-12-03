@@ -1,8 +1,6 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Dashboard from './pages/Dashboard';
-import Leads from './pages/Leads';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import LayerWorkspace from './pages/LayerWorkspace';
 import LeadDetail from './pages/LeadDetail';
-import Contacts from './pages/Contacts';
 import AddContact from './pages/AddContact';
 import Layout from './components/Layout';
 
@@ -12,10 +10,11 @@ function App() {
       <Routes>
         <Route path="/contact-entry" element={<AddContact />} />
         <Route element={<Layout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/leads" element={<Leads />} />
+          <Route path="/" element={<LayerWorkspace />} />
+          <Route path="/layers/:layerNumber" element={<LayerWorkspace />} />
+          <Route path="/leads" element={<Navigate to="/layers/1?section=inbox" replace />} />
           <Route path="/leads/:id" element={<LeadDetail />} />
-          <Route path="/contacts" element={<Contacts />} />
+          <Route path="/contacts" element={<Navigate to="/layers/1?section=contacts" replace />} />
         </Route>
       </Routes>
     </Router>
