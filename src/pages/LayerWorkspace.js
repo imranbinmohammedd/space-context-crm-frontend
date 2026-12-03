@@ -1,6 +1,7 @@
 import { useSearchParams, useParams } from 'react-router-dom';
 import Contacts from './Contacts';
 import Leads from './Leads';
+import LeadPipeline from './LeadPipeline';
 import Responded from './Responded';
 
 const sections = [
@@ -18,6 +19,8 @@ function LayerWorkspace() {
     : 'inbox';
 
   if (layerNumber !== '1') {
+    if (layerNumber === '2') return <LeadPipeline />;
+
     return (
       <section className="mx-auto max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Workspace</p>
