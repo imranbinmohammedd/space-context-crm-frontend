@@ -37,9 +37,16 @@ function TeamUsers() {
       setMessage('Team account created. Share its initial password through a secure channel.');
       await loadUsers();
     } catch (requestError) {
-      setError(requestError.response?.status === 409
-        ? 'An account already exists for that email.'
-        : 'Could not create the account. Passwords must be at least 12 characters.');
+      const status = requestError.response?.status;
+      if (status === 409) {
+        setError('An account already exists for that email.');
+      } else if (status === 400) {
+        setError('Enter a valid email and a password with at least 12 characters.');
+      } else if (status === 401 || status === 403) {
+        setError('Your session expired or its security token is stale. Sign out and sign in again.');
+      } else {
+        setError('Could not create the account. Check the backend service status and try again.');
+      }
     } finally {
       setSubmitting(false);
     }

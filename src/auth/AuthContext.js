@@ -4,6 +4,7 @@ import {
   getCurrentUser,
   loginRequest,
   logoutRequest,
+  setCsrfToken,
 } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -13,22 +14,36 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getCurrentUser()
-      .then((response) => setUser(response.data))
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+    const restoreSession = async () => {
+      try {
+        const response = await getCurrentUser();
+        const csrfResponse = await getCsrfToken();
+        setCsrfToken(csrfResponse.data.token);
+        setUser(response.data);
+      } catch (error) {
+        setCsrfToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    restoreSession();
   }, []);
 
   const login = async (email, password) => {
     const csrfResponse = await getCsrfToken();
     await loginRequest(email, password, csrfResponse.data.token);
     const userResponse = await getCurrentUser();
+    const refreshedCsrfResponse = await getCsrfToken();
+    setCsrfToken(refreshedCsrfResponse.data.token);
     setUser(userResponse.data);
   };
 
   const logout = async () => {
     const csrfResponse = await getCsrfToken();
     await logoutRequest(csrfResponse.data.token);
+    setCsrfToken(null);
     setUser(null);
   };
 

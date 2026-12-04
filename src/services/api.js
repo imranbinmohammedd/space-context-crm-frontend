@@ -3,9 +3,6 @@ import axios from 'axios';
 const API = axios.create({
   baseURL: `${process.env.REACT_APP_API_URL || 'https://space-context-api.onrender.com'}/api`,
   withCredentials: true,
-  withXSRFToken: true,
-  xsrfCookieName: 'XSRF-TOKEN',
-  xsrfHeaderName: 'X-XSRF-TOKEN',
 });
 
 // Leads
@@ -46,12 +43,20 @@ export const getCurrentUser = () => API.get('/auth/me');
 export const loginRequest = (email, password, csrfToken) => API.post(
   '/auth/login',
   new URLSearchParams({ username: email, password }),
-  { headers: { 'X-XSRF-TOKEN': csrfToken } },
+  { headers: { 'X-CSRF-TOKEN': csrfToken } },
 );
 export const logoutRequest = (csrfToken) => API.post(
   '/auth/logout',
   null,
-  { headers: { 'X-XSRF-TOKEN': csrfToken } },
+  { headers: { 'X-CSRF-TOKEN': csrfToken } },
 );
 export const getTeamUsers = () => API.get('/admin/users');
 export const createTeamUser = (data) => API.post('/admin/users', data);
+
+export const setCsrfToken = (token) => {
+  if (token) {
+    API.defaults.headers.common['X-CSRF-TOKEN'] = token;
+  } else {
+    delete API.defaults.headers.common['X-CSRF-TOKEN'];
+  }
+};
