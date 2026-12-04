@@ -1,8 +1,20 @@
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 
 function Layout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const activeLayer = location.pathname.match(/^\/layers\/(\d+)/)?.[1] || '1';
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch (error) {
+      window.location.assign('/login');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-100 md:flex">
@@ -28,9 +40,22 @@ function Layout() {
               </Link>
             );
           })}
+          {user?.role === 'ADMIN' && (
+            <Link
+              to="/team"
+              className={`mt-4 flex min-h-12 items-center justify-center rounded px-2 text-sm font-medium md:justify-start md:px-4 ${
+                location.pathname === '/team' ? 'bg-gray-100 text-slate-900' : 'text-slate-600 hover:bg-gray-100 hover:text-slate-900'
+              }`}
+            >
+              Team accounts
+            </Link>
+          )}
         </nav>
         <div className="hidden border-t border-gray-200 p-4 text-xs text-slate-400 md:block">
-          CRM v1.0
+          <p className="truncate text-slate-600">{user?.email}</p>
+          <button type="button" onClick={handleLogout} className="mt-2 text-slate-500 hover:text-slate-900">
+            Sign out
+          </button>
         </div>
       </aside>
 

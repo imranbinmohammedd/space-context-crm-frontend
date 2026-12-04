@@ -1,7 +1,11 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'https://space-context-api.onrender.com/api',
+  baseURL: `${process.env.REACT_APP_API_URL || 'https://space-context-api.onrender.com'}/api`,
+  withCredentials: true,
+  withXSRFToken: true,
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
 });
 
 // Leads
@@ -35,3 +39,19 @@ export const updateContact = (id, data) => API.put(`/contacts/${id}`, data);
 export const markFollowUp = (id, data) => API.put(`/contacts/${id}/follow-up`, data);
 export const markInterested = (id, data) => API.put(`/contacts/${id}/interested`, data);
 export const markNotInterested = (id, data) => API.put(`/contacts/${id}/not-interested`, data);
+
+// Authentication and team accounts
+export const getCsrfToken = () => API.get('/auth/csrf');
+export const getCurrentUser = () => API.get('/auth/me');
+export const loginRequest = (email, password, csrfToken) => API.post(
+  '/auth/login',
+  new URLSearchParams({ username: email, password }),
+  { headers: { 'X-XSRF-TOKEN': csrfToken } },
+);
+export const logoutRequest = (csrfToken) => API.post(
+  '/auth/logout',
+  null,
+  { headers: { 'X-XSRF-TOKEN': csrfToken } },
+);
+export const getTeamUsers = () => API.get('/admin/users');
+export const createTeamUser = (data) => API.post('/admin/users', data);
